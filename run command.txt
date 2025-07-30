@@ -1,0 +1,4 @@
+cd ~/pintos/src/threads
+make clean   # optional, to clean old builds
+make         # build the kernel binary
+pintos --qemu -- run alarm-multiple
