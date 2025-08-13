@@ -21,6 +21,7 @@
 #include "threads/malloc.h"
 #include "threads/palloc.h"
 #include "threads/pte.h"
+#include "threads/vaddr.h"
 #include "threads/thread.h"
 #ifdef USERPROG
 #include "userprog/process.h"
@@ -71,6 +72,67 @@ static void locate_block_device (enum block_type, const char *name);
 #endif
 
 int pintos_init (void) NO_RETURN;
+
+static void run_shell(void){
+  char cmd[100];   //buffer for command
+  printf("Welcome to the Pintos Shell! \n");
+
+  while(true){
+    printf("CS2042> ");
+   size_t i=0;
+    char c;
+
+    while (((c = input_getc()) != '\n') && c != '\r' && i < sizeof(cmd) - 1){//check if the user has pressed enter key
+      if (c == '\b' && i>0){
+        i--;
+        putchar('\b');putchar(' ');putchar('\b');
+      }else if (c>= ' ' && c<= '~'){
+        putchar(c);
+        cmd[i++] = c;
+      }
+    }
+    cmd[i] = '\0'; //end of the string
+    putchar('\n');
+
+    if (strcmp(cmd,"whoami")==0){
+      printf("Name: Rashmik Nawanjana\nIndex: 230062V\n");
+    }
+    else if(strcmp(cmd,"exit")==0){
+      printf("Exiting shell....\n");
+      shutdown();
+      thread_exit();
+    }\
+    else if (strcmp(cmd,"shutdown")==0){
+      shutdown_power_off();
+    }
+    else if (strcmp(cmd,"time") == 0) {
+    int64_t ticks = timer_ticks();
+    int total_seconds = ticks / 100;
+    int hours = total_seconds / 3600;
+    int minutes = (total_seconds % 3600) / 60;
+    int seconds = total_seconds % 60;
+
+    printf("Time since boot: %02d:%02d:%02d (HH:MM:SS)\n", hours, minutes, seconds);
+}
+     else if (strcmp(cmd,"ram") == 0){
+      printf ("Available RAM for OS: %'"PRIu32" kB RAM...\n",
+          init_ram_pages * PGSIZE / 2048);
+    }
+    else if ((strcmp(cmd,"thread")==0)){
+      thread_print_stats();
+    }
+    else if ((strcmp(cmd,"priority")==0)){
+      printf("Current thread priority: %d\n", thread_get_priority());
+    }
+    else{
+      printf("Unknown command: %s\n", cmd);
+    }
+
+  }
+
+}
+
+
 
 /* Pintos main entry point. */
 int
@@ -134,11 +196,10 @@ pintos_init (void)
     run_actions (argv);
   } else {
     // TODO: no command line passed to kernel. Run interactively 
-  }
+   run_shell();
 
-  /* Finish up. */
-  shutdown ();
-  thread_exit ();
+    }
+  
 }
 
 /* Clear the "BSS", a segment that should be initialized to
