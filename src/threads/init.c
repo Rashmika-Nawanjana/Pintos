@@ -68,7 +68,7 @@ static void usage (void);
 
 #ifdef FILESYS
 static void locate_block_devices (void);
-static void locate_block_device (enum block_type, const char *name);
+static zvoid locate_block_device (enum block_type, const char *name);
 #endif
 
 int pintos_init (void) NO_RETURN;
@@ -116,7 +116,7 @@ static void run_shell(void){
 }
      else if (strcmp(cmd,"ram") == 0){
       printf ("Available RAM for OS: %'"PRIu32" kB RAM...\n",
-          init_ram_pages * PGSIZE / 2048);
+          init_ram_pages * PGSIZE / 1024);
     }
     else if ((strcmp(cmd,"thread")==0)){
       thread_print_stats();
